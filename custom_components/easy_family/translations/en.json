@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy Family (Easy.School)",
+        "description": "Use the same credentials as the Easy Family app. The facility code is the one you type on signin.easy.school (or the first part of your school's address, e.g. myschool for myschool.easy.school).",
+        "data": {
+          "code": "Facility code",
+          "email": "Email / username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Easy Family: log in again",
+        "data": {
+          "code": "Facility code",
+          "email": "Email / username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong credentials or facility code.",
+      "cannot_connect": "Easy.School cannot be reached.",
+      "no_students": "Login worked but no child is linked to this account."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Login updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Easy Family",
+        "data": {
+          "pannello": "Show the 'Asilo' panel in the sidebar"
+        }
+      }
+    }
+  }
+}

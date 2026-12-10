@@ -1,0 +1,19 @@
+{
+  "domain": "easy_family",
+  "name": "Easy Family (Easy.School)",
+  "codeowners": [
+    "@Gapman1980"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
+  "documentation": "https://github.com/Gapman1980/ha-easy-family",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Gapman1980/ha-easy-family/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

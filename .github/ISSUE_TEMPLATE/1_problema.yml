@@ -1,0 +1,42 @@
+name: "🆘 Problema / Problem"
+description: Qualcosa non funziona / Something does not work
+labels: ["help"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie! Compila i campi: così si risolve prima. / Thanks! Please fill in the fields.
+        ⚠️ Non scrivere mai password, email, token, nomi o foto dei bambini. / Never post passwords, emails, tokens, children's names or photos.
+  - type: input
+    id: versione
+    attributes:
+      label: Versione dell'integrazione / Integration version
+      placeholder: "es. 1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: dove
+    attributes:
+      label: Cosa non va / What is wrong
+      multiple: true
+      options: ["Configurazione / login", "Entrata-uscita / check-in", "Diario (pranzo, nanna, cambi, attività)", "Messaggi / Messages", "Foto e video", "Presenze, eventi, menu, fatture", "Card", "Pannello Asilo / Sidebar panel", "Automazioni / Automations", "Altro / Other"]
+    validations:
+      required: true
+  - type: textarea
+    id: descrizione
+    attributes:
+      label: Descrizione / Description
+      description: Cosa fai, cosa ti aspetti, cosa succede / What you do, what you expect, what happens
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Registro / Log
+      description: Impostazioni → Sistema → Registri, cerca "easy_family" / Settings → System → Logs, search "easy_family"
+      render: text
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant (versione, hardware) / version, hardware
+      placeholder: "es. 2026.12, Raspberry Pi 5"

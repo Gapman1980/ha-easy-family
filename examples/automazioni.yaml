@@ -1,0 +1,82 @@
+# Esempi di automazioni per Easy Family.
+# Cambia "leo" con il nome del bambino (vedi le entità del dispositivo "Asilo <nome>")
+# e "notify.mobile_app_telefono" con il tuo telefono (app Companion).
+# Si incollano in Impostazioni → Automazioni → ⋮ → Modifica in YAML (una alla volta), oppure in automations.yaml.
+
+# 1) Entrata al nido
+- alias: "Asilo - Leo è entrato"
+  triggers:
+    - trigger: state
+      entity_id: sensor.asilo_leo_stato
+      to: "all_asilo"
+  actions:
+    - action: notify.mobile_app_telefono
+      data:
+        title: "🏫 Leo è al nido"
+        message: "Entrato alle {{ state_attr('sensor.asilo_leo_stato', 'entrata') }}"
+
+# 2) Uscita con il riepilogo della giornata
+- alias: "Asilo - Leo è uscito, com'è andata"
+  triggers:
+    - trigger: state
+      entity_id: sensor.asilo_leo_stato
+      to: "uscito"
+  actions:
+    - action: notify.mobile_app_telefono
+      data:
+        title: "🏡 Leo è uscito alle {{ state_attr('sensor.asilo_leo_stato', 'uscita') }}"
+        message: >-
+          🍝 Pranzo: {{ states('sensor.asilo_leo_pranzo') }}
+          · 😴 Nanna: {{ states('sensor.asilo_leo_nanna') }} min
+          · 🧷 Cambi: {{ states('sensor.asilo_leo_cambi') }}
+          {%- set a = states('sensor.asilo_leo_attivita') %}
+          {%- if a not in ['unknown', 'unavailable', ''] %} · 🎨 {{ a }}{% endif %}
+
+# 3) Nuovo messaggio dall'asilo (urgente = notifica critica su iPhone)
+- alias: "Asilo - nuovo messaggio"
+  triggers:
+    - trigger: state
+      entity_id: event.asilo_leo_novita
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.attributes.event_type == 'messaggio' }}"
+  actions:
+    - action: notify.mobile_app_telefono
+      data:
+        title: "✉️ {{ trigger.to_state.attributes.titolo | default('Messaggio dall\\'asilo') }}"
+        message: "{{ (trigger.to_state.attributes.testo | default(''))[:200] }}"
+        data:
+          push:
+            interruption-level: "{{ 'critical' if trigger.to_state.attributes.urgente | default(false) else 'active' }}"
+
+# 4) Nuove foto (una notifica sola, 10 minuti dopo l'ultima foto pubblicata)
+- alias: "Asilo - nuove foto"
+  mode: restart
+  triggers:
+    - trigger: state
+      entity_id: event.asilo_leo_novita
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.attributes.event_type in ['foto', 'video'] }}"
+  actions:
+    - delay: "00:10:00"
+    - action: notify.mobile_app_telefono
+      data:
+        title: "📸 Nuove foto dal nido"
+        message: "Le educatrici hanno pubblicato foto o video di oggi"
+        data:
+          image: "{{ state_attr('sensor.asilo_leo_foto', 'ultima').anteprima if state_attr('sensor.asilo_leo_foto', 'ultima') else '' }}"
+
+# 5) Ogni voce del diario (merenda, pranzo, nanna, cambio, attività...)
+- alias: "Asilo - diario di Leo"
+  triggers:
+    - trigger: state
+      entity_id: event.asilo_leo_novita
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.attributes.event_type == 'diario' }}"
+  actions:
+    - action: notify.mobile_app_telefono
+      data:
+        title: "🧸 {{ trigger.to_state.attributes.ora }} {{ trigger.to_state.attributes.titolo or trigger.to_state.attributes.nome }}"
+        message: "{{ trigger.to_state.attributes.dettaglio | default('', true) or trigger.to_state.attributes.nome }}"

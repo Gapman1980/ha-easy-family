@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy Family (Easy.School)",
+        "description": "Usa le stesse credenziali dell'app Easy Family. Il codice struttura è quello che scrivi su signin.easy.school (oppure la prima parte dell'indirizzo della scuola, es. miascuola per miascuola.easy.school).",
+        "data": {
+          "code": "Codice struttura",
+          "email": "Email / utente",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Easy Family: accedi di nuovo",
+        "data": {
+          "code": "Codice struttura",
+          "email": "Email / utente",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Credenziali o codice struttura errati.",
+      "cannot_connect": "Easy.School non raggiungibile.",
+      "no_students": "Accesso riuscito ma nessun bambino collegato a questo account."
+    },
+    "abort": {
+      "already_configured": "Questo account è già configurato.",
+      "reauth_successful": "Accesso aggiornato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Easy Family",
+        "data": {
+          "pannello": "Mostra il pannello 'Asilo' nella barra laterale"
+        }
+      }
+    }
+  }
+}
