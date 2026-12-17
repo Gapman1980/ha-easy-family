@@ -89,7 +89,7 @@ function efDemo() {
 const efEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const efCap = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
 const efHm = m => !m ? '0m' : m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : m + 'm';
-const EF_QC = { 'Tutto': '#00E676', 'Quasi tutto': '#76FF03', 'Metà': '#FFD740', 'Poco': '#FFAB40', 'Niente': '#FF5252' };
+const EF_QC = { 'Bis': '#00E5FF', 'Tutto': '#00E676', 'Quasi tutto': '#76FF03', 'Metà': '#FFD740', 'Poco': '#FFAB40', 'Niente': '#FF5252' };
 const efQc = q => EF_QC[q] || '#90A4AE';
 const EF_STATI = {
   all_asilo: ['#00E676', "All'asilo", 'mdi:school'], uscito: ['#40C4FF', 'Uscito', 'mdi:home-heart'], assente: ['#FFAB40', 'Assente', 'mdi:account-off'],

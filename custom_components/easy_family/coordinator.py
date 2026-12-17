@@ -90,6 +90,50 @@ def _cibi(v: Any) -> list[dict[str, Any]]:
     return out
 
 
+_GIORNI_SETT = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+
+
+def _nome_piatto(x: Any) -> str:
+    if isinstance(x, dict):
+        return testo_pulito(x.get("name") or x.get("title") or x.get("food") or "", 200)
+    return testo_pulito(x, 200)
+
+
+def _menu_settimana(r: dict) -> list[dict[str, Any]]:
+    """Menu settimanale {mon: [...], tue: [...]} -> una voce per giorno (data = lunedì + n)."""
+    sett = None
+    for k in ("dishes", "foods", "menu", "courses", "rows"):
+        v = r.get(k)
+        if isinstance(v, dict) and any(g in v for g in _GIORNI_SETT):
+            sett = v
+            break
+    if sett is None and any(isinstance(r.get(g), list) for g in _GIORNI_SETT):
+        sett = r
+    if sett is None:
+        return []
+    inizio = str(r.get("date") or r.get("start") or r.get("day") or r.get("date_start") or "")[:10]
+    try:
+        lun = date.fromisoformat(inizio)
+        lun -= timedelta(days=lun.weekday())
+    except ValueError:
+        lun = None
+    titolo = testo_pulito(r.get("title") or r.get("name"), 200)
+    out = []
+    for i, g in enumerate(_GIORNI_SETT):
+        piatti = [n for n in (_nome_piatto(x) for x in (sett.get(g) or [])) if n]
+        if not piatti:
+            continue
+        out.append(
+            {
+                "data": (lun + timedelta(days=i)).isoformat() if lun else inizio,
+                "titolo": titolo,
+                "piatti": piatti,
+                "descrizione": None,
+            }
+        )
+    return out
+
+
 def _media_porzioni(cibi: list[dict]) -> str | None:
     voti = [c["voto"] for c in cibi if c.get("voto") is not None]
     if not voti:
@@ -369,6 +413,10 @@ class EasyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         menu_righe = p.get("menu") or []
         menu = []
         for r in menu_righe:
+            sett = _menu_settimana(r)
+            if sett:
+                menu.extend(sett)
+                continue
             piatti = []
             for k in ("dishes", "foods", "menu", "courses", "rows"):
                 if r.get(k):

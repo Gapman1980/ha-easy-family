@@ -8,7 +8,7 @@ MEDIA_URL = "https://production.media-v3.easy.school"
 CONF_CODE = "code"
 CONF_PANNELLO = "pannello"
 
-VERSIONE = "1.0.0"
+VERSIONE = "1.0.1"
 # card e pannello laterale serviti dall'integrazione stessa
 URL_BASE = "/easy_family_static"
 PANNELLO_URL = "easy-family"
@@ -32,6 +32,7 @@ PORZIONI = {
     2: "Metà",
     3: "Quasi tutto",
     4: "Tutto",
+    5: "Bis",
 }
 
 TIPI_DIARIO = {
