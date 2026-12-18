@@ -301,7 +301,7 @@ function efCompleta(D, aperti) {
   }).join('')}</div>` : vuoto('mdi:email-check', 'Nessun messaggio');
 
   const media = D.VID.map(v => Object.assign({ v: 1 }, v)).concat(D.FOTO).sort((a, b) => String(b.data + b.ora).localeCompare(String(a.data + a.ora)));
-  const foto = media.length ? `<div class="gal">${media.slice(0, 24).map(f => `<div class="ph" data-url="${efEsc(f.v ? f.video : f.foto)}" ${d()}><img loading="lazy" src="${efEsc(f.anteprima)}">${f.v ? '<ha-icon icon="mdi:play-circle"></ha-icon>' : ''}<small>${dl(f.data)}</small></div>`).join('')}</div>`
+  const foto = media.length ? `<div class="gal">${media.slice(0, 24).map(f => `<div class="ph" data-ph="${efEsc(f.v ? f.video : f.foto)}" data-v="${f.v ? 1 : ''}" data-dt="${efEsc(dl(f.data) + (f.ora ? ' · ' + f.ora : ''))}" ${d()}><img loading="lazy" src="${efEsc(f.anteprima)}">${f.v ? '<ha-icon icon="mdi:play-circle"></ha-icon>' : ''}<small>${dl(f.data)}</small></div>`).join('')}</div>`
     : vuoto('mdi:image-off', 'Nessuna foto in questo periodo');
 
   const giorni = D.storico.filter(g => gg(g.data) < 0).slice(0, 8);
@@ -349,14 +349,62 @@ function efCompleta(D, aperti) {
       ${D.aggiorna ? '<span class="bt" data-agg="1"><ha-icon icon="mdi:cloud-refresh"></ha-icon>Aggiorna adesso</span>' : ''}${D.sito ? `<span class="bt" data-url="${efEsc(D.sito)}"><ha-icon icon="mdi:open-in-new"></ha-icon>Apri Easy</span>` : ''}</div>`;
 }
 
+/* ------------------------------------------------------------------ visore foto/video dentro la card (niente nuove pagine: in kiosk non si tornerebbe indietro) */
+function efVisore(radice, lista, i) {
+  if (!lista.length) return;
+  const vecchio = radice.querySelector('.efv'); if (vecchio) vecchio.remove();
+  const v = document.createElement('div'); v.className = 'efv';
+  v.innerHTML = `<style>
+.efv { position: fixed; inset: 0; z-index: 99999; background: #000e; display: flex; align-items: center; justify-content: center; touch-action: none; animation: efv_in .2s ease-out; }
+@keyframes efv_in { from { opacity: 0 } to { opacity: 1 } }
+.efv .cn { max-width: 100vw; max-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.efv img, .efv video { max-width: 100vw; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 10px; }
+.efv .b { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: #ffffff26; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 0 1px #ffffff40; }
+.efv .b ha-icon { --mdc-icon-size: 30px; }
+.efv .x { top: max(14px, env(safe-area-inset-top)); right: 14px; background: #FF4081cc; }
+.efv .pr { left: 10px; top: 50%; margin-top: -24px; } .efv .nx { right: 10px; top: 50%; margin-top: -24px; }
+.efv .dt { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font: 700 14px sans-serif; text-shadow: 0 1px 3px #000; }
+</style><div class="cn"></div><div class="b pr"><ha-icon icon="mdi:chevron-left"></ha-icon></div><div class="b nx"><ha-icon icon="mdi:chevron-right"></ha-icon></div><div class="b x"><ha-icon icon="mdi:close"></ha-icon></div><div class="dt"></div>`;
+  const cn = v.querySelector('.cn'), dt = v.querySelector('.dt');
+  const mostra = () => {
+    const f = lista[i];
+    cn.innerHTML = f.v ? `<video src="${efEsc(f.src)}" controls autoplay playsinline></video>` : `<img src="${efEsc(f.src)}">`;
+    dt.textContent = (f.dt || '') + '  ·  ' + (i + 1) + '/' + lista.length;
+    v.querySelector('.pr').style.display = lista.length > 1 ? '' : 'none';
+    v.querySelector('.nx').style.display = lista.length > 1 ? '' : 'none';
+  };
+  const vai = n => { i = (i + n + lista.length) % lista.length; mostra(); };
+  const chiudi = () => { v.remove(); document.removeEventListener('keydown', tasti); };
+  const tasti = e => { if (e.key === 'Escape') chiudi(); else if (e.key === 'ArrowLeft') vai(-1); else if (e.key === 'ArrowRight') vai(1); };
+  document.addEventListener('keydown', tasti);
+  let x0 = null, y0 = 0;
+  v.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+  v.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { vai(dx < 0 ? 1 : -1); return; }
+    if (dy > 90) { chiudi(); return; }
+  });
+  v.addEventListener('click', e => {
+    e.stopPropagation();
+    const p = e.composedPath();
+    if (p.some(x => x.classList && x.classList.contains('x'))) return chiudi();
+    if (p.some(x => x.classList && x.classList.contains('pr'))) return vai(-1);
+    if (p.some(x => x.classList && x.classList.contains('nx'))) return vai(1);
+    if (e.target === v || e.target === cn) chiudi();
+  });
+  mostra(); radice.appendChild(v);
+}
+
 /* ------------------------------------------------------------------ scheda completa (usata da card, finestra e pannello) */
 class EfVista {
   constructor(radice, host) { this.r = radice; this.host = host; this.aperti = new Set(); this.primo = true; this.firma = ''; this._clic(); }
   _clic() {
     this.r.addEventListener('click', e => {
-      const el = e.composedPath().find(x => x && x.dataset && (x.dataset.url || x.dataset.vai || x.dataset.apri || x.dataset.agg));
+      const el = e.composedPath().find(x => x && x.dataset && (x.dataset.ph || x.dataset.url || x.dataset.vai || x.dataset.apri || x.dataset.agg));
       if (!el) return;
       el.classList.add('premuto'); setTimeout(() => el.classList.remove('premuto'), 300);
+      if (el.dataset.ph) { const tutte = [...this.r.querySelectorAll('.ph[data-ph]')]; efVisore(this.r, tutte.map(x => ({ src: x.dataset.ph, v: !!x.dataset.v, dt: x.dataset.dt })), tutte.indexOf(el)); return; }
       if (el.dataset.url) { if (el.dataset.url !== '#') window.open(el.dataset.url, '_blank', 'noopener'); return; }
       if (el.dataset.agg) { const h = this.host.hass, id = this.D && this.D.aggiorna; if (h && id) h.callService('button', 'press', { entity_id: id }); return; }
       if (el.dataset.apri) {

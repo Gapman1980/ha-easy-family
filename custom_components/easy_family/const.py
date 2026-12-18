@@ -8,7 +8,7 @@ MEDIA_URL = "https://production.media-v3.easy.school"
 CONF_CODE = "code"
 CONF_PANNELLO = "pannello"
 
-VERSIONE = "1.0.1"
+VERSIONE = "1.0.2"
 # card e pannello laterale serviti dall'integrazione stessa
 URL_BASE = "/easy_family_static"
 PANNELLO_URL = "easy-family"
